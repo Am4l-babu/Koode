@@ -59,6 +59,12 @@ export const createAdminSchema = z.object({
   permissions: z.array(z.enum(ALL_PERMISSIONS)).default([]),
 });
 
+/** The first super admin, created once from the command line. */
+export const firstSuperAdminSchema = z.object({
+  email: emailSchema,
+  fullName: trimmed(2, 80, "Full name"),
+});
+
 export const categoryUpsertSchema = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z][a-z0-9-]{1,30}$/, "Use lowercase letters, numbers and dashes."),
   name: trimmed(2, 40, "Name"),

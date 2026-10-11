@@ -14,8 +14,10 @@ services:
       interval: 5s
       retries: 10
 
+  # Also runs one-off commands: `docker compose run --rm migrate npm run admin:create -- ...`
   migrate:
     build: { context: ., target: migrate }
+    env_file: .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-koode}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-koode}?schema=public
     depends_on:

@@ -14,7 +14,7 @@ A privacy-first donation platform that connects people who want to donate specif
 |---|---|
 | **Stack** | Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Prisma 6 · PostgreSQL 16 |
 | **Auth** | Database-backed sessions, Argon2id passwords, httpOnly `SameSite=Lax` cookies (`__Host-` + `Secure` in production) |
-| **Tests** | 235 Vitest unit/integration/security tests · 23 Playwright E2E tests (desktop + mobile) |
+| **Tests** | 240 Vitest unit/integration/security tests · 23 Playwright E2E tests (desktop + mobile) |
 | **i18n** | English · Malayalam · Hindi |
 
 ---
@@ -117,6 +117,8 @@ Seed data includes the four requests from the brief (school bags in Thrissur, ch
 | `npm run db:migrate` | Apply migrations (`prisma migrate deploy`) |
 | `npm run db:migrate:dev` | Create a new migration during development |
 | `npm run db:seed` | Reset and load demo data |
+| `npm run admin:create -- --email … --name "…"` | Create the first super admin on a fresh database (refuses once one exists; prints a one-time random password) |
+| `npm run jobs:retention` | Run the retention purge — schedule daily (see [Deployment](#deployment)) |
 | `npm test` | All Vitest tests (unit + integration + security) |
 | `npm run test:unit` · `npm run test:integration` | Subsets |
 | `npm run test:e2e` | Playwright (builds the app, seeds an e2e DB) |
@@ -128,7 +130,7 @@ Seed data includes the four requests from the brief (school bags in Thrissur, ch
 createdb donation_test
 createdb donation_e2e
 
-npm test            # 235 tests, ~10s — uses TEST_DATABASE_URL (default: localhost/donation_test)
+npm test            # 240 tests, ~10s — uses TEST_DATABASE_URL (default: localhost/donation_test)
 npm run test:e2e    # 23 tests — uses E2E_DATABASE_URL (default: localhost/donation_e2e)
 ```
 
@@ -145,6 +147,7 @@ npm run test:e2e    # 23 tests — uses E2E_DATABASE_URL (default: localhost/don
 | `tests/integration/api-security` | Admin APIs vs anonymous/donor/recipient (36 cases), role tampering, cross-user access, CSRF, enumeration, suspension, signed documents |
 | `tests/integration/flows` | Recipient → verification → request → approval; donor → donate → track → receive; password reset; email verification |
 | `tests/integration/concurrency` | Racing donors never over-commit (2 vs 2 for last 2; 30 vs 7); all-or-nothing multi-item; DB constraints |
+| `tests/integration/first-super-admin` | Command-line creation of the first super admin: refuses once one exists, validates input, password works and is audited |
 | `tests/integration/category-admin` | Product-type editor permissions, saving and tidying, per-field validation errors, new types usable in requests and donor questions, restoring the built-in list, quick category form keeps custom types |
 | `tests/integration/product-types` · `courier-tracking` · `review-fixes` | Requests with product types, browsing by product type, donor details per item, new-only items, courier tracking and status changes, media upload limits, byte ranges and moderation |
 | `e2e/*` | Full browser journeys for donor, recipient, admin approval, identity reveal, keyboard/a11y, i18n, dark mode, mobile flow, security headers, photos/videos with moderation, courier tracking, product-type filter, admin product-type editor, password visibility |
@@ -158,6 +161,9 @@ prisma/
   schema.prisma            # data model (public vs private tables)
   migrations/              # SQL migrations incl. CHECK constraints + audit trigger
   seed.ts                  # demo data (env-driven credentials)
+scripts/
+  create-super-admin.ts    # first super admin for production (npm run admin:create)
+  retention.ts             # scheduled retention purge (npm run jobs:retention)
 src/
   app/                     # pages (public, /donor, /recipient, /admin) + /api route handlers
   components/              # ui primitives, brand, needs, donations, recipient, admin, charts
@@ -201,6 +207,15 @@ All endpoints return `{ data }` or `{ error: { code, message, details?, errorId?
 cp .env.example .env       # fill in secrets; set APP_URL to your https origin
 export POSTGRES_PASSWORD=$(openssl rand -base64 24)
 docker compose up -d --build   # db → migrate → app on :3000
+
+# once: create the first super admin (prints a one-time password)
+docker compose run --rm migrate npm run admin:create -- --email you@example.org --name "Your Name"
+```
+
+Schedule the retention purge daily from the host's crontab:
+
+```cron
+15 3 * * *  cd /srv/koode && docker compose run --rm migrate npm run -s jobs:retention >> /var/log/koode-retention.log 2>&1
 ```
 
 Run the seed only for demos: `docker compose run --rm migrate node --conditions=react-server --import tsx prisma/seed.ts` (requires `ALLOW_PRODUCTION_SEED=true` if `NODE_ENV=production`).
@@ -210,8 +225,11 @@ Run the seed only for demos: `docker compose run --rm migrate node --conditions=
 ```bash
 npm ci && npm run build
 npm run db:migrate
+npm run admin:create -- --email you@example.org --name "Your Name"   # once
 node .next/standalone/server.js     # copy .next/static and public alongside, or use `npm start`
 ```
+
+Run `npm run jobs:retention` daily (cron, systemd timer or your platform's scheduler).
 
 ### Production checklist
 
@@ -219,8 +237,8 @@ node .next/standalone/server.js     # copy .next/static and public alongside, or
 - Generate unique `DATA_ENCRYPTION_KEY` and `APP_SECRET`; store them in your secret manager. Never reuse the development values.
 - Mount persistent, private storage for `STORAGE_DIR` (or implement the S3/R2 adapter in `src/lib/storage`).
 - Configure `EMAIL_DRIVER=resend` + `RESEND_API_KEY` (or add a driver) and optionally Cloudflare Turnstile keys.
-- Do **not** set `ADMIN_*`/`DEMO_PASSWORD` in production and do not run the seed. Create the first super admin once with a one-off script or the seed + immediate password reset.
-- Schedule the retention purge (Admin → Settings → "Run retention purge", or `POST /api/admin/retention`).
+- Do **not** set `ADMIN_*`/`DEMO_PASSWORD` in production and do not run the seed. Create the first super admin once with `npm run admin:create` and store the printed password in a password manager; further admins are created in **Admin → Users**.
+- Schedule the retention purge daily with `npm run jobs:retention` (it can also be run from Admin → Settings → "Run retention purge"). Each run is recorded in the audit log.
 
 ## Configuration
 

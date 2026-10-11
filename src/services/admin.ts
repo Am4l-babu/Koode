@@ -5,7 +5,7 @@ import { decrypt, decryptOptional, encrypt } from "@/lib/crypto";
 import { AppError, forbidden, notFound } from "@/lib/errors";
 import { audit } from "@/lib/audit";
 import { canAssignRole, canManageUser, DEFAULT_ADMIN_PERMISSIONS, hasPermission, SUPER_ADMIN_ONLY } from "@/lib/permissions";
-import { hashPassword } from "@/lib/auth/password";
+import { generatePassword, hashPassword } from "@/lib/auth/password";
 import { destroyAllSessionsForUser, type SessionUser } from "@/lib/auth/session";
 import { generatePublicId, withUniqueRetry } from "@/lib/ids";
 import { detectPii } from "@/lib/pii-guard";
@@ -16,7 +16,7 @@ import { suggestPriority } from "@/lib/priority";
 import type { z } from "zod";
 import { categorySchemaSchema, parseCategorySchema, PRODUCT_TYPE_KEY, productTypeProblems, resolveCategorySchema, type CategorySchema, type ProductType } from "@/lib/categories";
 import { DEFAULT_PRODUCT_TYPES } from "@/lib/product-types";
-import type { categoryUpsertSchema, createAdminSchema, deliveryUpdateSchema, requestDecisionSchema, userUpdateSchema } from "@/lib/validation/admin";
+import { firstSuperAdminSchema, type categoryUpsertSchema, type createAdminSchema, type deliveryUpdateSchema, type requestDecisionSchema, type userUpdateSchema } from "@/lib/validation/admin";
 import { notify } from "./notifications";
 import { requestPasswordReset } from "./auth";
 import { findPossibleDuplicates } from "./requests";
@@ -678,6 +678,37 @@ export async function createAdmin(actor: SessionUser, input: z.infer<typeof crea
   );
   await audit(actor, "ADMIN_CREATED", { type: "user", id: user.publicId }, { role: input.role }, ip);
   return user;
+}
+
+/**
+ * Creates the platform's first super admin (scripts/create-super-admin.ts), so
+ * production never needs the demo seed. Refuses once any super admin exists —
+ * further administrators are created in Admin → Users. The password is random
+ * and returned once for the operator to store.
+ */
+export async function createFirstSuperAdmin(input: z.input<typeof firstSuperAdminSchema>) {
+  const { email, fullName } = firstSuperAdminSchema.parse(input);
+  if (await db.user.count({ where: { role: "SUPER_ADMIN" } })) {
+    throw new AppError("CONFLICT", "A super admin already exists. Create further administrators in Admin → Users.");
+  }
+  if (await db.user.findUnique({ where: { email }, select: { id: true } })) throw new AppError("CONFLICT", "An account with this email already exists.");
+  const password = generatePassword();
+  const user = await withUniqueRetry(async () =>
+    db.user.create({
+      data: {
+        publicId: generatePublicId("admin"),
+        email,
+        emailVerifiedAt: new Date(),
+        passwordHash: await hashPassword(password),
+        role: "SUPER_ADMIN",
+        permissions: [],
+        private: { create: { fullNameEnc: encrypt(fullName) } },
+      },
+      select: { id: true, publicId: true },
+    }),
+  );
+  await audit(null, "ADMIN_CREATED", { type: "user", id: user.publicId }, { role: "SUPER_ADMIN", via: "command line" });
+  return { publicId: user.publicId, email, password };
 }
 
 export async function resolveUserIdentity(actor: SessionUser, userId: string, ip?: string) {
