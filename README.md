@@ -14,7 +14,7 @@ A privacy-first donation platform that connects people who want to donate specif
 |---|---|
 | **Stack** | Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Prisma 6 · PostgreSQL 16 |
 | **Auth** | Database-backed sessions, Argon2id passwords, httpOnly `SameSite=Lax` cookies (`__Host-` + `Secure` in production) |
-| **Tests** | 240 Vitest unit/integration/security tests · 23 Playwright E2E tests (desktop + mobile) |
+| **Tests** | 240 Vitest unit/integration/security tests · 24 Playwright E2E tests (desktop + mobile) |
 | **i18n** | English · Malayalam · Hindi |
 
 ---
@@ -131,7 +131,7 @@ createdb donation_test
 createdb donation_e2e
 
 npm test            # 240 tests, ~10s — uses TEST_DATABASE_URL (default: localhost/donation_test)
-npm run test:e2e    # 23 tests — uses E2E_DATABASE_URL (default: localhost/donation_e2e)
+npm run test:e2e    # 24 tests — uses E2E_DATABASE_URL (default: localhost/donation_e2e)
 ```
 
 | Suite | Covers |
@@ -150,7 +150,7 @@ npm run test:e2e    # 23 tests — uses E2E_DATABASE_URL (default: localhost/don
 | `tests/integration/first-super-admin` | Command-line creation of the first super admin: refuses once one exists, validates input, password works and is audited |
 | `tests/integration/category-admin` | Product-type editor permissions, saving and tidying, per-field validation errors, new types usable in requests and donor questions, restoring the built-in list, quick category form keeps custom types |
 | `tests/integration/product-types` · `courier-tracking` · `review-fixes` | Requests with product types, browsing by product type, donor details per item, new-only items, courier tracking and status changes, media upload limits, byte ranges and moderation |
-| `e2e/*` | Full browser journeys for donor, recipient, admin approval, identity reveal, keyboard/a11y, i18n, dark mode, mobile flow, security headers, photos/videos with moderation, courier tracking, product-type filter, admin product-type editor, password visibility |
+| `e2e/*` | Full browser journeys for donor, recipient, admin approval, identity reveal, keyboard/a11y, i18n, dark mode, mobile flow, no sideways scrolling at phone width, security headers, photos/videos with moderation, courier tracking, product-type filter, admin product-type editor, password visibility |
 
 Route handlers are tested by invoking them directly with real `NextRequest` objects against a real PostgreSQL database — the same authorization middleware, validation and SQL that production uses.
 

@@ -55,7 +55,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       </section>
 
       {data && (
-        <div className="mt-6 grid gap-5 xl:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-3">
           <ChartCard title="Donations over time" description="Items per month, excluding cancelled donations" className="xl:col-span-2" table={{ columns: ["Month", "Items", "Donations"], rows: data.series.map((s) => [monthLabel(s.month), s.items, s.donations]) }}>
             <LineChart data={data.series.map((s) => ({ label: monthLabel(s.month), value: s.items, detail: `${s.donations} donations` }))} valueLabel="items" />
           </ChartCard>
@@ -65,7 +65,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
         </div>
       )}
 
-      <div className="mt-6 grid gap-5 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-3">
         {activity.length > 0 && (
           <section className="card p-5 sm:p-6 xl:col-span-2" aria-labelledby="ra">
             <div className="flex items-center justify-between">

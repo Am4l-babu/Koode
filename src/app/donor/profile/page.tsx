@@ -19,7 +19,7 @@ export default async function DonorProfilePage() {
   return (
     <>
       <PageHeader title="Your profile" />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="card p-6" aria-labelledby="public">
           <h2 id="public" className="text-lg font-semibold">What others can see</h2>
           <div className="mt-5 rounded-2xl bg-surface-2 p-5">

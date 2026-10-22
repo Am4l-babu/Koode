@@ -20,7 +20,7 @@ export default async function VerificationPage({ searchParams }: { searchParams:
     <>
       <PageHeader title="Organisation verification" description="Verification protects donors and keeps the community trustworthy. Documents are visible only to the verification team." />
       {sp.welcome && <div className="mb-6"><Callout tone="success" title="Welcome! Your application has been received.">Upload at least one supporting document so we can verify your organisation.</Callout></div>}
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.3fr]">
         <section className="card p-6" aria-labelledby="st">
           <h2 id="st" className="text-lg font-semibold">Status</h2>
           <div className="mt-3"><Badge tone={org.verificationStatus === "VERIFIED" ? "success" : org.verificationStatus === "REJECTED" || org.verificationStatus === "SUSPENDED" ? "critical" : "accent"}>{VERIFICATION_STATUS_LABELS[org.verificationStatus]}</Badge></div>

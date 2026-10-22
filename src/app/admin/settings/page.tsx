@@ -24,7 +24,7 @@ export default async function SettingsPage() {
       </section>
       <SettingsForm initial={settings} canEdit={canEdit} />
       <h2 className="mb-3 mt-10 text-xl font-semibold">Categories</h2>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <ul className="card divide-y divide-line">
           {categories.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 py-3 text-sm">

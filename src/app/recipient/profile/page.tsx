@@ -15,7 +15,7 @@ export default async function RecipientProfilePage() {
   return (
     <>
       <PageHeader title="Organisation profile" />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="card p-6" aria-labelledby="pub">
           <h2 id="pub" className="text-lg font-semibold">Public view <span className="text-sm font-normal text-muted">(what donors see)</span></h2>
           <div className="mt-5 rounded-2xl bg-surface-2 p-5">

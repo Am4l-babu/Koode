@@ -47,7 +47,7 @@ export default async function AnalyticsPage() {
         description="Aggregates only. Geographic data is shown at district level."
         actions={<span className="rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium text-muted">Last 6 months</span>}
       />
-      <nav aria-label="Analytics sections" className="-mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <nav aria-label="Analytics sections" className="relative -mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <ul className="inline-flex gap-1 rounded-full border border-line bg-surface p-1">
           {SECTIONS.map(([id, label], i) => (
             <li key={id}>

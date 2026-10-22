@@ -31,7 +31,7 @@ export default async function DossierPage({ params }: { params: Promise<{ id: st
       <Link href="/admin/verifications" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-fg"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Verification queue</Link>
       <PageHeader eyebrow={`Partner #${o.publicId}`} title={o.publicDescriptor} actions={<Badge tone={o.verificationStatus === "VERIFIED" ? "success" : "accent"}>{VERIFICATION_STATUS_LABELS[o.verificationStatus]}</Badge>} />
       <div className="mb-6"><SensitiveBanner /></div>
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.2fr_1fr]">
         <div className="space-y-6">
           <section className="card p-6">
             <h2 className="font-semibold">Organisation</h2>

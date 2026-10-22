@@ -78,4 +78,15 @@ test.describe("Platform quality", () => {
     await page.getByRole("button", { name: "Hide password" }).click();
     await expect(password).toHaveAttribute("type", "password");
   });
+
+  // A narrow desktop window, not phone emulation: emulated phones don't pan sideways, so they hid this.
+  test("pages don't scroll sideways at phone width", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ["/", "/needs", "/needs?category=clothing", "/needs/education", "/impact"]) {
+      await page.goto(path);
+      await expect(page.getByRole("contentinfo")).toBeVisible();
+      const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
+      expect(scrollWidth, `${path} is wider than the screen`).toBeLessThanOrEqual(clientWidth);
+    }
+  });
 });

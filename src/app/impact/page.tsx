@@ -30,7 +30,7 @@ export default async function ImpactPage() {
         ))}
       </dl>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section className="card p-6" aria-labelledby="by-cat">
           <h2 id="by-cat" className="text-lg font-semibold">Items donated by category</h2>
           <ul className="mt-6 space-y-4">

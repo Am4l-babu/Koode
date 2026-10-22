@@ -5,7 +5,7 @@ import { cn } from "@/components/ui/cn";
 export function AdminTable({ columns, children, empty }: { columns: string[]; children: ReactNode; empty?: boolean }) {
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="bg-surface-2 text-xs uppercase tracking-wide text-muted">
             <tr>{columns.map((c) => <th key={c} scope="col" className="px-4 py-3 font-semibold">{c}</th>)}</tr>

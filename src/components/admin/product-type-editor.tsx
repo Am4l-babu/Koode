@@ -46,17 +46,19 @@ interface DraftType {
   fields: DraftField[];
 }
 
+// Only for items added in the browser. Drafts built from saved data take ids from their
+// position instead, so the server-rendered ids match the browser's when the page hydrates.
 let counter = 0;
-const uid = () => `d${++counter}`;
+const uid = () => `n${++counter}`;
 
-function toDraft(types: ProductType[]): DraftType[] {
-  return types.map((t) => ({
-    uid: uid(),
+function toDraft(types: ProductType[], prefix = "s"): DraftType[] {
+  return types.map((t, i) => ({
+    uid: `${prefix}-t${i}`,
     name: t.name,
     savedName: t.name,
     unit: t.unit ?? "",
     hide: t.hide ?? [],
-    fields: t.fields.map((f) => ({ ...f, uid: uid(), fresh: false, optionsText: (f.options ?? []).join(", ") })),
+    fields: t.fields.map((f, j) => ({ ...f, uid: `${prefix}-t${i}-f${j}`, fresh: false, optionsText: (f.options ?? []).join(", ") })),
   }));
 }
 
@@ -182,7 +184,7 @@ export function ProductTypeEditor({
     setMessage(null);
     try {
       const r = await api<{ productTypes: ProductType[]; customised: boolean }>(`/api/admin/categories/${slug}/product-types`, { method: "PUT", body: { productTypes } });
-      const next = toDraft(r.productTypes);
+      const next = toDraft(r.productTypes, uid());
       setTypes(next);
       setSelected(next[Math.max(0, index)]?.uid ?? next[0]?.uid ?? null);
       setCustomised(r.customised);
@@ -346,7 +348,7 @@ export function ProductTypeEditor({
         )}
       </div>
 
-      <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-card">
+      <div className="sticky bottom-20 z-10 flex flex-wrap lg:bottom-3 items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-card">
         <Button onClick={() => save(toPayload(types))} loading={busy === "save"} disabled={!dirty && customised}>Save product types</Button>
         {hasBuiltIn && customised && (
           <Button variant="ghost" icon={<RotateCcw className="h-4 w-4" />} onClick={() => setConfirmReset(true)}>Restore built-in list</Button>

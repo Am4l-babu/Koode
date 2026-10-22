@@ -76,7 +76,7 @@ export function FilterBar({
         </p>
       )}
 
-      <div className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Categories">
+      <div className="relative -mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="group" aria-label="Categories">
         <div className="flex min-w-max gap-1.5 sm:min-w-0 sm:flex-wrap">
           <CategoryButton active={!params.get("category")} onClick={() => update({ category: null, product: null })} label="All">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary-ink" aria-hidden="true"><LayoutGrid className="h-5 w-5" /></span>
@@ -102,7 +102,8 @@ export function FilterBar({
         </div>
       )}
 
-      <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+      {/* relative: keeps the dropdowns' screen-reader labels (absolutely positioned) inside this scroller on phones. */}
+      <div className="relative -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
         <FilterSelect label="Location" id="f-district" value={params.get("district") ?? ""} onChange={(v) => update({ district: v })}
           options={[{ value: "", label: "All locations" }, ...districts.map((d) => ({ value: d, label: d }))]} />
         <FilterSelect label="Urgency" id="f-urgency" value={params.get("urgency") ?? ""} onChange={(v) => update({ urgency: v })}
@@ -116,12 +117,12 @@ export function FilterBar({
             <X className="h-4 w-4" aria-hidden="true" /> Clear filters
           </button>
         )}
-        <div className="flex gap-2 sm:ml-auto sm:flex-wrap">
+        <div className="flex shrink-0 gap-2 sm:ml-auto sm:flex-wrap">
           {params.get("sort") === "closest" && (
             <FilterSelect label="Near" id="f-near" value={params.get("near") ?? ""} onChange={(v) => update({ near: v })}
               options={[{ value: "", label: "Choose your district" }, ...districts.map((d) => ({ value: d, label: d }))]} />
           )}
-          <FilterSelect label="Sort by" id="f-sort" value={params.get("sort") ?? "urgent"} onChange={(v) => update({ sort: v === "urgent" ? null : v })}
+          <FilterSelect label="Sort by" id="f-sort" value={params.get("sort") ?? "urgent"} highlight={!!params.get("sort")} onChange={(v) => update({ sort: v === "urgent" ? null : v })}
             options={[{ value: "urgent", label: "Most urgent" }, { value: "recent", label: "Recently posted" }, { value: "closest", label: "Closest (needs district)" }, { value: "most_needed", label: "Most needed" }, { value: "almost", label: "Almost fulfilled" }, { value: "popular", label: "Popular" }]} />
         </div>
       </div>
@@ -163,11 +164,12 @@ function Chip({ active, onClick, small, children }: { active: boolean; onClick: 
   );
 }
 
-function FilterSelect({ label, id, value, onChange, options }: { label: string; id: string; value: string; onChange: (v: string | null) => void; options: Option[] }) {
+/** `highlight` marks a filter that narrows or reorders the list; by default, any chosen value. */
+function FilterSelect({ label, id, value, highlight = !!value, onChange, options }: { label: string; id: string; value: string; highlight?: boolean; onChange: (v: string | null) => void; options: Option[] }) {
   return (
     <div className="shrink-0">
       <label htmlFor={id} className="sr-only">{label}</label>
-      <Select id={id} value={value} onChange={(e) => onChange(e.target.value || null)} className={cn("h-10 w-auto rounded-full text-sm font-medium", value && "border-primary text-primary-ink")}>
+      <Select id={id} value={value} onChange={(e) => onChange(e.target.value || null)} className={cn("h-10 w-auto rounded-full text-sm font-medium", highlight && "border-primary text-primary-ink")}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}

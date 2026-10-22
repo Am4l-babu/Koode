@@ -42,7 +42,7 @@ export default async function OwnRequestPage({ params, searchParams }: { params:
       {r.status === "NEEDS_INFO" && r.adminNote && <div className="mb-6"><Callout tone="warning" title="The review team asked for more information">{r.adminNote}</Callout></div>}
       {r.status === "REJECTED" && r.rejectionReason && <div className="mb-6"><Callout tone="danger" title="Not approved">{r.rejectionReason}</Callout></div>}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.2fr]">
         <section className="card p-6" aria-labelledby="ful">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="primary">{REQUEST_STATUS_LABELS[r.status as keyof typeof REQUEST_STATUS_LABELS]}</Badge>

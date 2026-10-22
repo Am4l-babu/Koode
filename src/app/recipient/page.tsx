@@ -36,7 +36,7 @@ export default async function RecipientDashboard() {
   return (
     <>
       <PageHeader
-        title={`${greeting()},`}
+        title={greeting()}
         description={
           <span className="flex flex-wrap items-center gap-2">
             {org.publicDescriptor}
@@ -59,7 +59,7 @@ export default async function RecipientDashboard() {
         <MetricCard label="Fulfilment rate" value={`${fulfilment}%`} icon={<Percent className="h-5 w-5" />} tone="success" />
       </section>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.3fr_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1.3fr_1fr]">
         <section className="card p-5 sm:p-6" aria-labelledby="req">
           <div className="flex items-center justify-between">
             <h2 id="req" className="text-lg font-semibold">Recent Requests</h2>

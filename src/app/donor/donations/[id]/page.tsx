@@ -38,7 +38,7 @@ export default async function DonationDetailPage({ params }: { params: Promise<{
         <DonorDonationActions id={d.id} status={d.status} />
       </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-6">
           <section className="card p-5 sm:p-6" aria-labelledby="sum">
             <h2 id="sum" className="sr-only">Summary</h2>

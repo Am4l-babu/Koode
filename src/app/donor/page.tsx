@@ -42,7 +42,7 @@ export default async function DonorDashboard({ searchParams }: { searchParams: P
         <MetricCard label="Organisations helped" value={impact.organizations} icon={<Building2 className="h-5 w-5" />} tone="success" />
       </section>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1.5fr_1fr]">
         <section className="card p-5 sm:p-6" aria-labelledby="active">
           <div className="flex items-center justify-between">
             <h2 id="active" className="text-lg font-semibold">Active Donations</h2>

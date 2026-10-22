@@ -22,7 +22,7 @@ export function ChartCard({
       {table && (
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer font-medium text-primary-ink">View as table</summary>
-          <div className="mt-2 overflow-x-auto">
+          <div className="relative mt-2 overflow-x-auto">
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-line text-muted">

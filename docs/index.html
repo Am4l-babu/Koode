@@ -381,7 +381,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     <div class="card audit">
       <h3>Audit log (append-only)</h3>
       <ol id="audit"><li>00:00:00 · system · seed · demo data loaded</li></ol>
-      <p class="note">Every identity lookup writes a record, including the actor and an encrypted IP address, <em>before</em> any data is returned. The database prevents these records from being edited or deleted.</p>
+      <p class="note">Every identity lookup writes a record, including the actor and an encrypted IP address, <em>before</em> any data is returned. The database prevents these records from being edited; old ones are removed only by the scheduled retention purge.</p>
     </div>
   </div>
 </div></section>
